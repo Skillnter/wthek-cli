@@ -1,0 +1,43 @@
+# @wthek/cli
+
+> Scaffolding CLI that sets up @wthek / http-error-kit 2.x error handling in an existing Node.js, Bun, Deno or edge project.
+
+## Overview
+`npx @wthek/cli init` reads the project's package.json (or, for Deno, the `npm:`/`jsr:` imports in deno.json, deno.jsonc and the import map it names), detects the framework (Express, Fastify, Hono, Koa, NestJS, Restify, Next.js, Cloudflare Workers, Elysia, Oak, GraphQL, tRPC, ConnectRPC, MCP) and validator (Zod, Valibot, TypeBox), installs the matching @wthek packages pinned to `^2.0.0` with the project's package manager, writes the verified recipe from @wthek/mcp to `.wthek/error-handling.<framework>[.<validator>].ts`, adds a managed rules block to `.cursorrules`, copies the wthek-error-handling skill to `.claude/skills/wthek-error-handling/`, and adds the @wthek/mcp server (`npx @wthek/mcp`) to the project MCP config of the editors it finds: `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`. It asks before changing anything.
+
+## Commands
+- `npx @wthek/cli init` — interactive setup (confirms first). Also `pnpm dlx @wthek/cli init`, `bunx @wthek/cli init`, `deno run -A npm:@wthek/cli init`.
+- `npx @wthek/cli init --yes` — apply without asking; required in non-interactive shells (agents, CI).
+- `npx @wthek/cli init --dry-run` — print the plan, change nothing.
+- `npx @wthek/cli detect --json` — detection result as JSON, change nothing.
+
+## Options
+- `--framework <name>` / `-f`: override detection (aliases accepted: nest, next, cloudflare, apollo, bun, deno, ...).
+- `--validator <zod|valibot|typebox|none>`: override validator detection.
+- `--pm <npm|pnpm|yarn|bun|deno>`: package manager (default: packageManager field, then lockfile (`deno.lock` last), then a Deno config, then launcher). Deno installs with `deno add npm:<package>@^2.0.0`.
+- `--cwd <dir>`: project folder.
+- `--no-install`, `--no-recipe`, `--no-rules`, `--no-skill`, `--no-mcp`: skip a step.
+- `--editors <cursor,vscode,claude>`: which editors get the MCP config (default: detected; Cursor and Claude Code if none).
+- `--force`: overwrite an existing `.wthek/` setup file.
+- `--upgrade`: with `--yes`, upgrade 1.x `@wthek/*`, `http-error-kit` and `http-response-status-code` to `^2.0.0`.
+
+## Agent Guidance
+- When an agent runs this CLI it must pass `--yes` (there is no terminal to answer the prompt); run `--dry-run` first to show the user the plan.
+- The `.wthek/` file is a reference: copy its code into the app entry file. TypeScript skips the folder by default. It is always `.ts`, also in JavaScript projects: drop the type annotations there, and use `require()` in CommonJS.
+- 1.x packages (installed, or declared when nothing is installed): `init` refuses with `--yes` unless `--upgrade` is given, and refuses with `--no-install`. Upgrading 1.x to 2.0.0 can need code changes; the guide is `.claude/skills/wthek-error-handling/references/upgrading.md`. `detect` lists them under `outdatedPackages`.
+- The MCP config only references `npx @wthek/mcp`; the editor starts the server. Existing servers are kept, and existing wthek entries are not changed.
+- Re-running `init` is safe: it keeps an existing setup file and replaces only the block between `# >>> wthek` and `# <<< wthek` in `.cursorrules`.
+
+## Programmatic API
+```typescript
+import { DEFAULT_CLI_OPTIONS, createDefaultIO, planInit, runInit, runDetect } from "@wthek/cli";
+
+const options = { ...DEFAULT_CLI_OPTIONS, cwd: process.cwd(), yes: true };
+const plan = await planInit(options, createDefaultIO());
+await runInit(options, createDefaultIO());
+```
+
+## Related
+- @wthek/mcp — source of detection and recipes; MCP tools detect_project_setup and get_framework_recipe.
+- @wthek/error-handling — the agent skill copied by init (`npx @wthek/error-handling --agents` or `--github` installs it for other agents).
+- http-error-kit — core error classes.
