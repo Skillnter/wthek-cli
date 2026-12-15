@@ -7,7 +7,8 @@ import {
   readDenoDependencies,
   stripJsonc,
 } from "../src/core/deno.core";
-import { planInit, runDetect, runInit } from "../src/core/init.core";
+import { runDetect } from "../src/core/detect.core";
+import { planInit, runInit } from "../src/core/init.core";
 import {
   detectPackageManager,
   readProjectManifest,

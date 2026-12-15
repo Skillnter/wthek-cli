@@ -83,11 +83,14 @@ Detected Express.
 
 ### Supported Frameworks and Validators
 
-| Frameworks                                                                                                                                                                  | Validators            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Express, Fastify, Hono, Koa, NestJS, Restify, Next.js, Cloudflare Workers, Elysia (Bun), Oak (Deno), GraphQL (Apollo / Yoga), tRPC, ConnectRPC, MCP servers and MCP clients | Zod, Valibot, TypeBox |
+| Frameworks                                                                                                                                                                                    | Validators            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Express, Fastify, Hono, Koa, NestJS, Restify, Next.js, Cloudflare Workers, Elysia (Bun), Oak 17 (Deno), GraphQL (Apollo Server / GraphQL Yoga), tRPC, ConnectRPC, MCP servers and MCP clients | Zod, Valibot, TypeBox |
 
 If more than one framework is found, the most specific one wins (NestJS over Express, for example) and the others are listed so you can choose with `--framework`.
+
+- **GraphQL Yoga:** projects with `graphql-yoga` get the Yoga setup (`createYogaMaskError`); other GraphQL projects get the Apollo Server one. Choose with `--framework graphql-yoga` or `--framework graphql`.
+- **Oak:** the setup needs Oak 17 from JSR (`@oak/oak`). A project on `@oakserver/oak` is stopped before anything changes, with the steps to move: `deno add jsr:@oak/oak` (or `npx jsr add @oak/oak` on Node.js), then change the imports to `"@oak/oak"`. `detect` shows the same warning.
 
 ---
 

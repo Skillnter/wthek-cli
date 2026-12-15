@@ -1,7 +1,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import { RULES_BLOCK_START, SKILL_DIR } from "../src/constants";
-import { planInit, runDetect, runInit } from "../src/core/init.core";
+import { runDetect } from "../src/core/detect.core";
+import { planInit, runInit } from "../src/core/init.core";
 import { createFakeIO, makeProject, optionsFor, read } from "./helpers";
 
 const FASTIFY_ZOD = {

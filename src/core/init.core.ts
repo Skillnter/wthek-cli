@@ -22,7 +22,6 @@ import {
 import type {
   ICliIO,
   ICliOptions,
-  IDetectResult,
   IInitPlan,
   IInitResult,
   IMcpConfigPlan,
@@ -95,6 +94,22 @@ const chooseFramework = async (
 };
 
 /**
+ * Refuses a framework whose recipe does not work with a dependency of the project, such as
+ * the oak recipe next to @oakserver/oak; the error says what to change.
+ */
+const checkUnsupported = (
+  setup: IProjectSetupResult,
+  framework: SupportedFramework,
+): void => {
+  const unsupported = setup.warnings.find((w) => w.framework === framework);
+  if (unsupported) {
+    throw new Error(
+      `${unsupported.message} Nothing was changed; run init again after that.`,
+    );
+  }
+};
+
+/**
  * Picks the validator: the --validator flag ("none" for no validator), then detection.
  */
 const chooseValidator = (
@@ -140,6 +155,7 @@ export const planInit = async (
   const pkg = readProjectManifest(cwd);
   const setup = detectProjectSetup(pkg);
   const { detected, framework } = await chooseFramework(options, setup, io);
+  checkUnsupported(setup, framework);
   const validator = chooseValidator(options, setup);
   const recipe = getFrameworkRecipe(framework, validator);
 
@@ -539,59 +555,5 @@ export const runInit = async (
     io.log(`  The verified setup is in ${plan.recipeFile.path}.`);
   }
   nextSteps(plan).forEach((step, index) => io.log(`  ${index + 1}. ${step}`));
-  return result;
-};
-
-/**
- * Runs `@wthek/cli detect`: reports the framework, validator, installed @wthek packages,
- * missing recipe packages and package manager, without changing anything.
- *
- * @param {ICliOptions} options - Parsed options; `cwd` must be absolute.
- * @param {ICliIO} io - Terminal output.
- * @returns {IDetectResult} The detection result.
- *
- * @example
- * ```typescript
- * import { DEFAULT_CLI_OPTIONS, createDefaultIO, runDetect } from "@wthek/cli";
- *
- * runDetect({ ...DEFAULT_CLI_OPTIONS, cwd: process.cwd(), json: true }, createDefaultIO());
- * ```
- */
-export const runDetect = (options: ICliOptions, io: ICliIO): IDetectResult => {
-  const pkg = readProjectManifest(options.cwd);
-  const result: IDetectResult = {
-    ...detectProjectSetup(pkg),
-    outdatedPackages: findOutdatedPackages(options.cwd, pkg),
-    packageManager:
-      options.packageManager ?? detectPackageManager(options.cwd, pkg),
-  };
-  if (options.json) {
-    io.log(JSON.stringify(result, null, 2));
-    return result;
-  }
-  io.log(result.summary);
-  io.log(`Package manager: ${result.packageManager}`);
-  if (result.frameworks.length > 0) {
-    io.log(`Frameworks: ${result.frameworks.map((f) => f.name).join(", ")}`);
-  }
-  if (result.validators.length > 0) {
-    io.log(`Validators: ${result.validators.map((v) => v.name).join(", ")}`);
-  }
-  io.log(
-    `Installed @wthek packages: ${result.installedPackages.length > 0 ? result.installedPackages.join(", ") : "none"}`,
-  );
-  if (result.missingPackages.length > 0) {
-    io.log(`Missing: ${result.missingPackages.join(", ")}`);
-  }
-  if (result.outdatedPackages.length > 0) {
-    io.log(
-      `On 1.x: ${result.outdatedPackages.map((o) => `${o.name} ${o.version}`).join(", ")}. \`npx @wthek/cli init\` upgrades them to ${PINNED_RANGE}.`,
-    );
-  }
-  io.log(
-    result.recommendedRecipe
-      ? "Run `npx @wthek/cli init` to set it up."
-      : "Run `npx @wthek/cli init --framework <name>` to choose a framework.",
-  );
   return result;
 };

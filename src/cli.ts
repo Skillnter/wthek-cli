@@ -4,7 +4,8 @@ import {
   MCP_EDITORS,
   PACKAGE_MANAGERS,
 } from "./constants";
-import { runDetect, runInit } from "./core/init.core";
+import { runDetect } from "./core/detect.core";
+import { runInit } from "./core/init.core";
 import { parsePackageManager } from "./core/project.core";
 import type {
   CliCommand,

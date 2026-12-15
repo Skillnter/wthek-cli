@@ -43,7 +43,8 @@ export {
   readDenoDependencies,
   stripJsonc,
 } from "./core/deno.core";
-export { planInit, runDetect, runInit } from "./core/init.core";
+export { runDetect } from "./core/detect.core";
+export { planInit, runInit } from "./core/init.core";
 export { describeTarget, joinList } from "./core/labels.core";
 export {
   detectEditors,
