@@ -9,6 +9,8 @@
 [![GitHub license](https://img.shields.io/github/license/skillnter/wthek-cli?color=brightgreen)](LICENSE)
 ![NPM Type Definitions](https://img.shields.io/npm/types/%40wthek%2Fcli)
 [![GitHub Issues](https://img.shields.io/github/issues/Skillnter/wthek-cli)](https://github.com/Skillnter/wthek-cli/issues)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/b7d4690b585a46c7aee6b0218f8321a4)](https://app.codacy.com/gh/Skillnter/wthek-cli/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/b7d4690b585a46c7aee6b0218f8321a4)](https://app.codacy.com/gh/Skillnter/wthek-cli/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Socket Badge](https://socket.dev/api/badge/npm/package/@wthek/cli/)](https://socket.dev/npm/package/@wthek/cli/overview/)
 ![npm](https://img.shields.io/npm/dy/%40wthek%2Fcli)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
